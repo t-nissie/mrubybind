@@ -1,25 +1,24 @@
 // constav-class.cc
 //
-#include <cstdio>
-#include <string>
+#include <format>
 #include "constantv-class.h"
 
 Constantv::Constantv(double velocity, double temperature):
-  _velocity(velocity),
-  _temperature(temperature)
+  velocity_(velocity),
+  temperature_(temperature)
 {}
 
 Constantv& Constantv::evolve(double time_step, double temperature)
 {
-  _i_step+=1;
-  _x+=time_step*_velocity;
-  _temperature=temperature;
+  i_step_ += 1;
+  t_      += time_step;
+  x_      += time_step * velocity_;
+  temperature_ = temperature;
   return *this;
 }
 
-std::string const Constantv::report()
+std::string Constantv::report() const
 {
-  char buf[64];
-  snprintf(buf, sizeof(buf), "%2i   %7.3f   %6.2f   %6.2f", _i_step, _t, _x, _temperature);
-  return std::string(buf);
+
+  return std::format("{:2d}   {:7.3f}   {:6.2f}   {:6.2f}", i_step_, t_, x_, temperature_);
 }
