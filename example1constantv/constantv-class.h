@@ -13,6 +13,6 @@ class Constantv
 
  public:
   Constantv(double velocity, double temperature);
-  Constantv& evolve(double time_step, double temperature);
-  std::string report() const;
+  void evolve(double time_step, double temperature);
+  std::string to_a();
 };
