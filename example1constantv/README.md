@@ -24,7 +24,8 @@ PCのプログラムに「組み込む」かんじです。
 の2026年12月20日分でもあります。
 2024年に
 [mrubyをC言語のシミュレーションのプログラムに組み込んでDSLとして利用する](https://gist.github.com/t-nissie/8b0ebccab3fe41ada28ea0e7fb0b6c23)
-という記事をgistに書きました。しかし、例示したプログラムでは物理シミュレーションのコア部分とmruby関連部分とが強く結合しすぎていました。
+という記事をgistに書きました。
+しかし、そこで例示したプログラムでは物理シミュレーションのコア部分とmruby関連部分とが強く結合しすぎていました。
 そこでこの例題subdirectoryではmrubybindを利用してコア部分とmruby関連部分との分離を試みます。
 C++だけで動かしたり、DSLを容易に別言語に変更できるくらい弱く結合した実装を目標とします。
 mrubybindについては
@@ -40,3 +41,10 @@ Fortranで[強誘電体のシミュレーター](http://loto.sourceforge.net/fer
 
 c++だけで実装
 -----------
+ConstantvCXXクラスを定義して使っている。
+
+    Makefile
+    constantv-class.cc
+    constantv-class.h
+    constantvcxx.cc
+

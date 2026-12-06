@@ -1,4 +1,4 @@
-// constantvmruby.cc binding Constantv class
+// constantvmruby.cc binding ConstantvCXX class
 ////
 #include <iostream>
 #include <mruby.h>
@@ -6,8 +6,8 @@
 #include "mrubybind.h"
 #include "constantv-class.h"
 
-Constantv* new_constantv(double velocity, double temperature) {
-  return new Constantv(velocity, temperature);
+ConstantvCXX* new_constantv(double velocity, double temperature) {
+  return new ConstantvCXX(velocity, temperature);
 }
 
 int main() {
@@ -15,9 +15,9 @@ int main() {
 
   {
     mrubybind::MrubyBind b(mrb);
-    b.bind_class("Constantv", new_constantv);
-    b.bind_instance_method("Constantv", "evolve", &Constantv::evolve);
-    b.bind_instance_method("Constantv", "to_a",   &Constantv::to_a);
+    b.bind_class("ConstantvCXX", new_constantv);
+    b.bind_instance_method("ConstantvCXX", "evolve", &ConstantvCXX::evolve);
+    b.bind_instance_method("ConstantvCXX", "to_a",   &ConstantvCXX::to_a);
   }
   if (mrb->gc.arena_idx != 0) {
     fprintf(stderr, "Arena increased!\n");
@@ -25,7 +25,7 @@ int main() {
   }
 
   mrb_load_string(mrb,
-                  "v10 = Constantv.new(10.0, 25.0)\n"
+                  "v10 = ConstantvCXX.new(10.0, 25.0)\n"
                   "v10.evolve(2.0,25.0)\n"
                   "STDOUT << v10.to_a() << \"\\n\"\n"
                   );

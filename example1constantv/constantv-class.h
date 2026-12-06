@@ -2,7 +2,7 @@
 ////
 #pragma once
 #include <string>
-class Constantv
+class ConstantvCXX
 {
  private:
   double  velocity_;
@@ -12,7 +12,7 @@ class Constantv
   int     i_step_ = 0;
 
  public:
-  Constantv(double velocity, double temperature);
+  ConstantvCXX(double velocity, double temperature);
   void evolve(double time_step, double temperature);
   std::string to_a();
 };
