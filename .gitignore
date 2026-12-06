@@ -4,6 +4,7 @@
 *.exe
 /example1constantv/constantvcxx
 /example1constantv/constantvmruby
+/example1constantv/*.out
 
 /test/void
 /test/int

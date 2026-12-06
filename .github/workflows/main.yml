@@ -35,3 +35,8 @@ jobs:
         run: |
           cd test
           MRUBY=../mruby make test
+
+      - name: Check in example1constantv
+        run: |
+          cd example1constantv
+          MRUBY=../mruby make check

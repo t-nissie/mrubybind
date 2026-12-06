@@ -140,14 +140,13 @@ constantmruby.ccの中のRubyコードでConstantvCXXクラスを継承して使
     constantvmruby.cc
     v10.constantv   #シミュレーションをするスクリプト
 
-Makefileの中の`MRUBY`がコンパイル済みのmruby一式が置かれているディレクトリです。
-CXX, CFLAGS, CPPFLAGS, LDFLAGSなどとともに適宜編集してください。ためしに
+Makefileの中のCXX, CFLAGS, CPPFLAGS, LDFLAGSなどを適宜編集して、ためしに
 
-    make constantvmruby
+    MRUBY=../../mruby/mruby make constantvmruby
     ./constantvmruby v10.constantv 10.0 25.0
     ./v10.constantv 10.0 25.0
 
-とコンパイルして動かしてみてください。
+とコンパイルして動かしてみてください。`MRUBY`がコンパイル済みのmruby一式が置かれているディレクトリです。
 `make plot`で[Gnuplot](https://sourceforge.net/projects/gnuplot/)のプロットもできます。
 入力の`v10.constantv`に故意に文法エラーやキーワード引数のスペルミスを入れると
 エラーメッセージとともに止まることも試してみてください。

@@ -1,6 +1,5 @@
 #-*-Makefile-*-
 ##
-MRUBY=../../mruby/mruby
 MRUBY_LIB=-L $(MRUBY)/build/host/lib -lmruby
 
 MRUBYBIND_SRCDIR=..
@@ -24,5 +23,15 @@ constantvmruby: constantv-class.o constantvmruby.o mrubybind.o
 
 constantvcxx.o:    constantv-class.h
 constantv-class.o: constantv-class.h
+
 clean:
 	rm -f *.o constantvcxx constantvmruby
+
+constantvmruby.out: v10.constantv constantvmruby Makefile
+	./$< 10.0 25.0 | egrep -v 'BEGIN|END' | tee $@
+
+constantvcxx.out: constantvcxx Makefile
+	./$< 10.0 25.0 | egrep -v 'BEGIN|END' | tee $@
+
+check: constantvcxx.out constantvmruby.out
+	diff $^
