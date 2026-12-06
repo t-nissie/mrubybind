@@ -5,7 +5,7 @@ MRUBY_LIB=-L $(MRUBY)/build/host/lib -lmruby
 MRUBYBIND_SRCDIR=..
 MRUBYBIND_OBJ=mrubybind.o
 
-CXX=g++-16
+CXX=g++
 CXXFLAGS=-std=c++20 -Wall -Wextra -O1
 CPPFLAGS=-I $(MRUBY)/build/host/include -I ..
 LDFLAGS=-L/opt/homebrew/Cellar/gcc/16.2.0/lib/gcc/current   # It required only on emacs
