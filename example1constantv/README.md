@@ -147,7 +147,7 @@ Makefileの中のCXX, CFLAGS, CPPFLAGS, LDFLAGSなどを適宜編集して、た
     ./v10.constantv 10.0 25.0
 
 とコンパイルして動かしてみてください。`MRUBY`がコンパイル済みのmruby一式が置かれているディレクトリです。
-`make plot`で[Gnuplot](https://sourceforge.net/projects/gnuplot/)のプロットもできます。
+`./plot.gp && epstopdf plot.eps`で[Gnuplot](https://sourceforge.net/projects/gnuplot/)のプロットもできます。
 入力の`v10.constantv`に故意に文法エラーやキーワード引数のスペルミスを入れると
 エラーメッセージとともに止まることも試してみてください。
 タイムステップと温度をそのキーワード引数で任意に変更できます。
@@ -164,3 +164,5 @@ Rubyスクリプトからシミュレーションをコントロールする雰�
 mrubybindでC++で書かれたConstantvCXXクラスを簡単にmrubyで使えるようにしています。
 それにより物理シミュレーションのコア部分とmruby関連部分とを分離しています。
 Rubyで制御できるシミュレーション、CAD、画像処理、エディタなどさまざまなアプリができてくるとよいですね。
+
+![](plot.png)
