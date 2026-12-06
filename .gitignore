@@ -1,4 +1,9 @@
+.DS_Store
+*~
 *.o
+*.exe
+/example1constantv/constantvcxx
+/example1constantv/constantvmruby
 
 /test/void
 /test/int
@@ -9,5 +14,3 @@
 /test/module
 /test/wrong_type
 /test/wrong_arg_num
-
-/test/*.exe
