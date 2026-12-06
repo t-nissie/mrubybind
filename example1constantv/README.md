@@ -132,7 +132,9 @@ ConstantvCXXクラスを定義して使っています。
 とコンパイルして動かしてみてください。
 
 ### mrubybindでConstantvCXXクラスを使う
-constantmruby.ccの中のRubyコードでConstantvCXXクラスを継承して使っています。
+constantmruby.ccの中のRubyコードでConstantvCXXクラスを継承してConstantvクラスを作っています。
+Constantvクラスでキーワード引数を使えるようにしています。
+C/C++でキーワード引数とるmrubyのメソッドを書くのは面倒なので、このような実装が便利だと思います。
 
     Makefile
     constantv-class.cc
