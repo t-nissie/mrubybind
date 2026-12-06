@@ -28,9 +28,34 @@ PCのプログラムに「組み込む」かんじです。
 しかし、そこで例示したプログラムでは物理シミュレーションのコア部分とmruby関連部分とが強く結合しすぎていました。
 そこでこの例題subdirectoryではmrubybindを利用してコア部分とmruby関連部分との分離を試みます。
 C++だけで動かしたり、DSLを容易に別言語に変更できるくらい弱く結合した実装を目標とします。
+基本的にこの`README.md`を読めばよいように、この`README.md`と2024年の記事の`!mruby.md`とには重複があります。
+
 mrubybindについては
 [C++のクラスやメソッドを半自動的にmrubyに変換(bind)してくれるmrubybindを調査](https://gist.github.com/t-nissie/a2eeabc18c4cd5b010f89890ff30dc5f)
 も参照してください。
+
+たとえばシミュレーターの入力ファイル`v10.constantv`はこんなかんじです：
+```Ruby
+#!./constantvmruby
+#-*-Ruby-*-
+##
+puts("#BEGIN #{$0}")
+puts("#i     t         x        T")
+v10 = Constantv.new(ARGV[0].to_f, ARGV[1].to_f)
+STDOUT << v10.to_a << "\n"
+(0..3).each{|i|
+  v10.evolve(time_step: 2.0*0.5**i)
+  STDOUT << v10.to_a << "\n"
+}
+v10.evolve(  time_step: 0.125, temperature: 30.0)
+STDOUT << v10.to_a << "\n"
+puts("#END   #{PROGRAM_NAME}")
+#Local variables:
+#  compile-command: "./v10.constantv 10.0 25.0"
+#End:
+```
+このように入力ファイルの先頭にshebangを付けて実行可能にすることもできます。
+
 
 この文書の著者の西松は週末に
 Fortranで[強誘電体のシミュレーター](http://loto.sourceforge.net/feram/)を書いたりしています。
@@ -39,12 +64,104 @@ Fortranで[強誘電体のシミュレーター](http://loto.sourceforge.net/fer
 [RuFerr](https://github.com/t-nissie/ruferr/)というプロジェクトを始めたのですが、ぜんぜん進んでいません。
 
 
-c++だけで実装
------------
-ConstantvCXXクラスを定義して使っている。
+要件
+----
+シミュレーターにDSLを導入するにあたって次のような要件があると思います。
+
+* 独自の文法でなく、よく知られたスクリプト言語にして説明を大幅に削減する。
+* スクリプト言語のバージョンアップなどで混乱を招かないために、スクリプト言語はプログラムに組み込まれていること。
+* キーワード引数を使ってパラメーターを簡単に与えられる。
+* キーワード引数の綴り間違いを含め、文法エラーを適切に指摘してくれる。
+* Rubyスクリプトと同様に`$0`や`$PROGRAM_NAME`や`ARGV[]`が使える。
+* `#`以降がRubyスクリプトと同様にコメントになる。
+
+これらの要件を満たすにはmrubyがうってつけだと思います。
+
+
+読むべきモノ
+------------
+以下を読めば見よう見まねでmrubyとmrubybindとを使ってプログラミングができます。
+
+* まつもとゆきひろ直伝 組込Ruby「mruby」のすべて 総集編 Kindle版
+* mrubyのドキュメント、特に mruby/doc/capi/html/mruby_8h.html 。
+* mruby/mrbgems/mruby-bin-mruby/tools/mruby/mruby.c
+* mruby/examples/mrbgems/cdata_extension_example/src/example.c
+* ../README.md（mrubybindのマニュアル）と ../test/ 内のコード。
+
+
+mrubyのコンパイル
+----------------
+LinuxでもWindowsのCygwinでもmacOSでも
+
+* gcc（Cコンパイラ）
+* rake（RubyといっしょにインストールされるRuby版make）
+* doxygen（ソースコードのコメントからドキュメントを生成するツール）
+* graphviz（グラフ構造の画像を描いてくれるツール）
+
+があれば
+
+    git clone https://github.com/mruby/mruby.git
+    cd mruby
+    CC=gcc rake
+    rake doc
+    build/host/bin/mruby --version   #動作確認
+    build/host/bin/mruby-config --cxx             #後にMakefileに書き込むC++コンパイラ
+    build/host/bin/mruby-config --cflags          #後にMakefileに書き込むFLAGSを確認
+    build/host/bin/mruby-config --libmruby-path   #後にMakefileでリンクするアーカイブファイルを確認
+
+で簡単にコンパイルできます。
+
+
+mrubyを組み込んだ超簡単なシミュレーションのプログラム
+---------------------------------------------
+等速直線運動をするだけの「シミュレーション」の例です。
+
+### c++だけで実装
+ConstantvCXXクラスを定義して使っています。
 
     Makefile
     constantv-class.cc
     constantv-class.h
     constantvcxx.cc
 
+ためしに
+
+    make constantvcxx
+    ./constantvcxx 10.0 25.0
+
+とコンパイルして動かしてみてください。
+
+### mrubybindでConstantvCXXクラスを使う
+constantmruby.ccの中のRubyコードでConstantvCXXクラスを継承して使っています。
+
+    Makefile
+    constantv-class.cc
+    constantv-class.h
+    constantvmruby.cc
+    v10.constantv   #シミュレーションをするスクリプト
+
+Makefileの中の`MRUBY`がコンパイル済みのmruby一式が置かれているディレクトリです。
+CXX, CFLAGS, CPPFLAGS, LDFLAGSなどとともに適宜編集してください。ためしに
+
+    make constantvmruby
+    ./constantvmruby v10.constantv 10.0 25.0
+    ./v10.constantv 10.0 25.0
+
+とコンパイルして動かしてみてください。
+`make plot`で[Gnuplot](https://sourceforge.net/projects/gnuplot/)のプロットもできます。
+入力の`v10.constantv`に故意に文法エラーやキーワード引数のスペルミスを入れると
+エラーメッセージとともに止まることも試してみてください。
+タイムステップと温度をそのキーワード引数で任意に変更できます。
+キーワード引数`temperature:`を与えなければ前回のイテレーションから温度を変更しません。
+ただし、本シミュレーションでは温度は飾りです。
+温度は等速直線運動になんら影響を与えません。
+
+
+まとめ
+------
+C++言語でmrubyを組み込んだ
+超簡単な等速直線運動をするだけのシミュレーションのプログラムを書いてみました。
+Rubyスクリプトからシミュレーションをコントロールする雰囲気は出せたと思います。
+mrubybindでC++で書かれたConstantvCXXクラスを簡単にmrubyで使えるようにしています。
+それにより物理シミュレーションのコア部分とmruby関連部分とを分離しています。
+Rubyで制御できるシミュレーション、CAD、画像処理、エディタなどさまざまなアプリができてくるとよいですね。
