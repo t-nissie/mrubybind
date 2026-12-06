@@ -116,8 +116,8 @@ mrubyを組み込んだ超簡単なシミュレーションのプログラム
 ---------------------------------------------
 等速直線運動をするだけの「シミュレーション」の例です。
 
-### c++だけで実装
-ConstantvCXXクラスを定義して使っています。
+### 1. C++ だけで実装（コア部分）
+物理シミュレーションのコアとなる`ConstantvCXX`クラスを定義して動かします。
 
     Makefile
     constantv-class.cc
@@ -131,10 +131,14 @@ ConstantvCXXクラスを定義して使っています。
 
 とコンパイルして動かしてみてください。
 
-### mrubybindでConstantvCXXクラスを使う
-constantmruby.ccの中のRubyコードでConstantvCXXクラスを継承してConstantvクラスを作っています。
+### 2. mrubybindでConstantvCXXクラスを使う
+
+mrubybindでConstantvCXXクラスを使う
+constantmvruby.ccの中のRubyコードでConstantvCXXクラスを継承してConstantvクラスを作っています。
 Constantvクラスでキーワード引数を使えるようにしています。
-C/C++でキーワード引数とるmrubyのメソッドを書くのは面倒なので、このような実装が便利だと思います。
+C/C++でキーワード引数を受け取るmrubyメソッドを直接書くのは手間がかかりますが、
+**「コア機能はC++でバインドし、
+キーワード引数などの使いやすいインターフェースはmruby側の継承クラスで被せる」** という構成にすると実装が非常に楽になります。
 
     Makefile
     constantv-class.cc
@@ -165,6 +169,6 @@ C++言語でmrubyを組み込んだ
 Rubyスクリプトからシミュレーションをコントロールする雰囲気は出せたと思います。
 mrubybindでC++で書かれたConstantvCXXクラスを簡単にmrubyで使えるようにしています。
 それにより物理シミュレーションのコア部分とmruby関連部分とを分離しています。
-Rubyで制御できるシミュレーション、CAD、画像処理、エディタなどさまざまなアプリができてくるとよいですね。
+Rubyで柔軟に制御できるシミュレーション、CAD、画像処理、エディタなどさまざまなアプリができてくるとよいですね。
 
 ![](plot.png)
