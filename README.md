@@ -1,7 +1,7 @@
 mrubybind - Binding library for mruby/C++
 =========================================
 
-mrubybind automatically creates C function/class-method binder for [mruby](https://github.com/mruby/mruby),
+mrubybind automatically creates C++ function/class-method binder for [mruby](https://github.com/mruby/mruby),
 using C++ template partial specialization.
 
 Fork history:
@@ -26,7 +26,7 @@ This fork of mrubybind is under continuous integration at GitHub Actions:
 3. Use `MrubyBind` instance to bind C function/class-method to mruby.
 
 You can ask DeepWiki:
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/t-nissie/mrubybind)
+<a href="https://deepwiki.com/t-nissie/mrubybind"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
 
 ## Examples
 
