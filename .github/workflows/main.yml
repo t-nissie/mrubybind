@@ -39,4 +39,4 @@ jobs:
       - name: Check in example1constantv
         run: |
           cd example1constantv
-          MRUBY=../mruby make check
+          make check MRUBY=../mruby

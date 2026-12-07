@@ -1,5 +1,7 @@
 #-*-Makefile-*-
+# Usage: make check MRUBY=../../mruby/mruby
 ##
+#MRUBY=../../mruby/mruby
 MRUBY_LIB=-L $(MRUBY)/build/host/lib -lmruby
 
 MRUBYBIND_SRCDIR=..
