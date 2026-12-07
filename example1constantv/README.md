@@ -14,7 +14,7 @@ domain-specific language (DSL) として採用されていて、
 カスタマイズ、
 自動化など
 複雑な処理をしたい時に便利なことがあります。
-このフォークしたmrubybindの下に勝手に作った例題subdirectoryでは、
+このforkしたmrubybindの下に勝手に作った例題サブディレクトリでは、
 超簡単な等速直線運動をするだけのシミュレーションのC++プログラムを
 mrubybindを使ってrubyスクリプトからコントロールできるようにします。
 マイコンを使ったハードウェアに「組み込む」のではなく、
@@ -24,38 +24,37 @@ PCのプログラムに「組み込む」かんじです。
 の2026年12月20日分でもあります。
 2024年に
 [mrubyをC言語のシミュレーションのプログラムに組み込んでDSLとして利用する](https://gist.github.com/t-nissie/8b0ebccab3fe41ada28ea0e7fb0b6c23)
-という記事をgistに書きました。
+という記事を書きました。
 しかし、そこで例示したプログラムでは物理シミュレーションのコア部分とmruby関連部分とが強く結合しすぎていました。
-そこでこの例題subdirectoryではmrubybindを利用してコア部分とmruby関連部分との分離を試みます。
+そこでこの例題サブディレクトリではmrubybindを利用してコア部分とmruby関連部分との分離を試みます。
 C++だけで動かしたり、DSLを容易に別言語に変更できるくらい弱く結合した実装を目標とします。
-基本的にこの`README.md`を読めばよいように、この`README.md`と2024年の記事の`!mruby.md`とには重複があります。
+基本的にこの`README.md`だけを読めばよいように、この`README.md`と2024年の記事の`!mruby.md`とには重複があります。
 
-mrubybindについては
+mrubybindのforkの歴史については
 [C++のクラスやメソッドを半自動的にmrubyに変換(bind)してくれるmrubybindを調査](https://gist.github.com/t-nissie/a2eeabc18c4cd5b010f89890ff30dc5f)
 も参照してください。
 
 たとえばシミュレーターの入力ファイル`v10.constantv`はこんなかんじです：
 ```Ruby
 #!./constantvmruby
-#-*-Ruby-*-
+# -*-Ruby-*-
+# Usage:   ./v10.constantv <velocity> <temperature>
+# Example: ./v10.constantv 10.0 25.0
 ##
 puts("#BEGIN #{$0}")
 puts("#i     t         x        T")
 v10 = Constantv.new(ARGV[0].to_f, ARGV[1].to_f)
 STDOUT << v10.to_a << "\n"
 (0..3).each{|i|
-  v10.evolve(time_step: 2.0*0.5**i)
-  STDOUT << v10.to_a << "\n"
+  STDOUT << v10.evolve(time_step: 2.0*0.5**i).to_a << "\n"
 }
-v10.evolve(  time_step: 0.125, temperature: 30.0)
-STDOUT << v10.to_a << "\n"
+STDOUT << v10.evolve(  time_step: 0.125, temperature: 30.0).to_a << "\n"
 puts("#END   #{PROGRAM_NAME}")
 #Local variables:
 #  compile-command: "./v10.constantv 10.0 25.0"
 #End:
 ```
-このように入力ファイルの先頭にshebangを付けて実行可能にすることもできます。
-
+このように入力ファイルの先頭にshebang (`#!`)を付けて実行可能にすることもできます。
 
 この文書の著者の西松は週末に
 Fortranで[強誘電体のシミュレーター](http://loto.sourceforge.net/feram/)を書いたりしています。
@@ -116,7 +115,7 @@ mrubyを組み込んだ超簡単なシミュレーションのプログラム
 ---------------------------------------------
 等速直線運動をするだけの「シミュレーション」の例です。
 
-### 1. C++ だけで実装（コア部分）
+### 1. C++だけで実装（コア部分）
 物理シミュレーションのコアとなる`ConstantvCXX`クラスを定義して動かします。
 
     Makefile
@@ -132,35 +131,55 @@ mrubyを組み込んだ超簡単なシミュレーションのプログラム
 とコンパイルして動かしてみてください。
 
 ### 2. mrubybindでConstantvCXXクラスを使う
-
 mrubybindでConstantvCXXクラスを使う
-constantmvruby.ccの中のRubyコードでConstantvCXXクラスを継承してConstantvクラスを作っています。
-Constantvクラスでキーワード引数を使えるようにしています。
+constantvmvruby.ccの中のRubyコードでConstantvCXXクラスを継承してConstantvクラスを作っています。
+`Constantv#evolve()`メソッドではキーワード引数を使えるようにしています。
+さらに`return self`を加えてメソッドチェーンができるようにもしています。
 C/C++でキーワード引数を受け取るmrubyメソッドを直接書くのは手間がかかりますが、
-**「コア機能はC++でバインドし、
-キーワード引数などの使いやすいインターフェースはmruby側の継承クラスで被せる」** という構成にすると実装が非常に楽になります。
+**「コア機能はC++でシンプルに実装して、キーワード引数などの使いやすいインターフェースはmruby側の継承クラスで被せる」**
+という構成にするとプログラミングが非常に楽になります。
 
     Makefile
-    constantv-class.cc
-    constantv-class.h
+    constantv-class.cc   # C++版と共通
+    constantv-class.h    # C++版と共通
     constantvmruby.cc
     v10.constantv   #シミュレーションをするスクリプト
 
 Makefileの中のCXX, CFLAGS, CPPFLAGS, LDFLAGSなどを適宜編集して、ためしに
 
-    MRUBY=../../mruby/mruby make constantvmruby
+    make constantvmruby MRUBY=../../mruby/mruby 
     ./constantvmruby v10.constantv 10.0 25.0
     ./v10.constantv 10.0 25.0
 
 とコンパイルして動かしてみてください。`MRUBY`がコンパイル済みのmruby一式が置かれているディレクトリです。
-`./plot.gp && epstopdf plot.eps`で[Gnuplot](https://sourceforge.net/projects/gnuplot/)のプロットもできます。
+`./plot.gp && epstopdf plot.eps`で[GNUPLOT](https://sourceforge.net/projects/gnuplot/)のプロットもできます（下の図）。
 入力の`v10.constantv`に故意に文法エラーやキーワード引数のスペルミスを入れると
 エラーメッセージとともに止まることも試してみてください。
-タイムステップと温度をそのキーワード引数で任意に変更できます。
+`evolve()`メソッドではタイムステップと温度をそのキーワード引数で任意に変更できます。
 キーワード引数`temperature:`を与えなければ前回のイテレーションから温度を変更しません。
 ただし、本シミュレーションでは温度は飾りです。
 温度は等速直線運動になんら影響を与えません。
 
+速度と「初期」温度とをコマンドライン引数で与えて、それが可能なことを示しています。
+実用的にはC++なら[popt](https://github.com/rpm-software-management/popt/releases)、
+mrubyならOptionParser的なものを使うとよいでしょう。
+
+実行例：
+
+    $ ./constantvmruby v10.constantv 10.0 25.0
+    #BEGIN v10.constantv
+    #i     t         x        T
+     0     0.000     0.00    25.00
+     1     2.000    20.00    25.00
+     2     3.000    30.00    25.00
+     3     3.500    35.00    25.00
+     4     3.750    37.50    25.00
+     5     3.875    38.75    30.00
+    #END   v10.constantv
+
+![](plot.png)
+
+図： `./plot.gp && epstopdf plot.eps`と実行するとplot.epsとplot.pdfができます。
 
 まとめ
 ------
@@ -171,4 +190,3 @@ mrubybindでC++で書かれたConstantvCXXクラスを簡単にmrubyで使える
 それにより物理シミュレーションのコア部分とmruby関連部分とを分離しています。
 Rubyで柔軟に制御できるシミュレーション、CAD、画像処理、エディタなどさまざまなアプリができてくるとよいですね。
 
-![](plot.png)

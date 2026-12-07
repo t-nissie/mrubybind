@@ -1,16 +1,16 @@
 #!./constantvmruby
-#-*-Ruby-*-
+# -*-Ruby-*-
+# Usage:   ./v10.constantv <velocity> <temperature>
+# Example: ./v10.constantv 10.0 25.0
 ##
 puts("#BEGIN #{$0}")
 puts("#i     t         x        T")
 v10 = Constantv.new(ARGV[0].to_f, ARGV[1].to_f)
 STDOUT << v10.to_a << "\n"
 (0..3).each{|i|
-  v10.evolve(time_step: 2.0*0.5**i)
-  STDOUT << v10.to_a << "\n"
+  STDOUT << v10.evolve(time_step: 2.0*0.5**i).to_a << "\n"
 }
-v10.evolve(  time_step: 0.125, temperature: 30.0)
-STDOUT << v10.to_a << "\n"
+STDOUT << v10.evolve(  time_step: 0.125, temperature: 30.0).to_a << "\n"
 puts("#END   #{PROGRAM_NAME}")
 #Local variables:
 #  compile-command: "./v10.constantv 10.0 25.0"

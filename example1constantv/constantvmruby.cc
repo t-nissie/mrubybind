@@ -37,6 +37,7 @@ int main(int argc, char **argv)
                   "class Constantv < ConstantvCXX\n"
                   "  def evolve(time_step: 1.0, temperature: 25.0)\n"
                   "    super(time_step, temperature)\n"
+                  "    return self\n"
                   "  end\n"
                   "end\n"
                   );
