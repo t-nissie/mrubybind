@@ -25,8 +25,7 @@ This fork of mrubybind is under continuous integration at GitHub Actions:
 2. Include "mrubybind.h"
 3. Use `MrubyBind` instance to bind C function/class-method to mruby.
 
-You can ask DeepWiki:
-<a href="https://deepwiki.com/t-nissie/mrubybind"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
+You can ask DeepWiki: https://deepwiki.com/t-nissie/mrubybind
 
 ## Examples
 
