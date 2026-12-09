@@ -14,7 +14,7 @@ domain-specific language (DSL) として採用されていて、
 カスタマイズ、
 自動化など
 複雑な処理をしたい時に便利なことがあります。
-このforkしたmrubybindの下に勝手に作った例題サブディレクトリでは、
+この[forkしたmrubybind](https://github.com/t-nissie/mrubybind)の下に勝手に作った例題サブディレクトリでは、
 超簡単な等速直線運動をするだけのシミュレーションのC++プログラムを
 mrubybindを使ってrubyスクリプトからコントロールできるようにします。
 マイコンを使ったハードウェアに「組み込む」のではなく、
@@ -68,7 +68,7 @@ Fortranで[強誘電体のシミュレーター](http://loto.sourceforge.net/fer
 シミュレーターにDSLを導入するにあたって次のような要件があると思います。
 
 * 独自の文法でなく、よく知られたスクリプト言語にして説明を大幅に削減する。
-* スクリプト言語のバージョンアップなどで混乱を招かないために、スクリプト言語はプログラムに組み込まれていること。
+* スクリプト言語のバージョンアップなどで混乱を招かないために、スクリプト言語はプログラムに組み込まれていること。スクリプト言語が共有ライブラとして外部にあるのもよくないかもしれません。
 * キーワード引数を使ってパラメーターを簡単に与えられる。
 * キーワード引数の綴り間違いを含め、文法エラーを適切に指摘してくれる。
 * Rubyスクリプトと同様に`$0`や`$PROGRAM_NAME`や`ARGV[]`が使える。
@@ -90,25 +90,24 @@ Fortranで[強誘電体のシミュレーター](http://loto.sourceforge.net/fer
 
 mrubyのコンパイル
 ----------------
-LinuxでもWindowsのCygwinでもmacOSでも
-
-* gcc（Cコンパイラ）
-* rake（RubyといっしょにインストールされるRuby版make）
-* doxygen（ソースコードのコメントからドキュメントを生成するツール）
-* graphviz（グラフ構造の画像を描いてくれるツール）
-
-があれば
+gcc（Cコンパイラ）とrake（RubyといっしょにインストールされるRuby版make）とを用意して
 
     git clone https://github.com/mruby/mruby.git
     cd mruby
     CC=gcc rake
-    rake doc
+    rake doc   # 要 doxygen and graphviz
     build/host/bin/mruby --version   #動作確認
     build/host/bin/mruby-config --cxx             #後にMakefileに書き込むC++コンパイラ
     build/host/bin/mruby-config --cflags          #後にMakefileに書き込むFLAGSを確認
     build/host/bin/mruby-config --libmruby-path   #後にMakefileでリンクするアーカイブファイルを確認
 
-で簡単にコンパイルできます。
+でmrubyは簡単にコンパイルできます。
+doxygenはソースコードのコメントからドキュメントを生成するツールです。
+graphvizはグラフ構造の画像を描いてくれるツールです。
+
+2026年末現在Cygwinでコンパイルするためには[パッチ](https://gist.github.com/t-nissie/f0fdc185e963e67fbbe736306f28ef41)が必要です。
+
+macOSではMacPortsかHomebrewでインストールしたgcc/g++がよいようです。
 
 
 mrubyを組み込んだ超簡単なシミュレーションのプログラム
