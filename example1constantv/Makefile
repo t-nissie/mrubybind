@@ -36,4 +36,4 @@ constantvcxx.out: constantvcxx Makefile
 	./$< 10.0 25.0 | egrep -v 'BEGIN|END' | tee $@
 
 check: constantvcxx.out constantvmruby.out
-	diff -u $^ && echo "\033[1;32mCHECK EXAMPLE1CONSTANTV SUCCEEDED!\033[0;39m"
+	diff -u $^ && echo -e "\033[1;32mCHECK EXAMPLE1CONSTANTV SUCCEEDED!\033[0;39m"
